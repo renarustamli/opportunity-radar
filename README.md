@@ -78,6 +78,14 @@ Email a digest of opportunities not sent before:
 python3 main.py --notify
 ```
 
+Write the ranked list to a static web page at `site/index.html`:
+
+```
+python3 main.py --site
+```
+
+The daily workflow runs `--refresh --site` and publishes the page to GitHub Pages. Enable it once under Settings > Pages > Source: "GitHub Actions".
+
 Edit `src/user_profile.py` to change what you are matched against. The `description` field is the text everything is ranked against; `themes` is used only by the older overlap scorer.
 
 The embedding model downloads once (~90MB) and is cached, so later runs work offline.
@@ -92,6 +100,7 @@ src/storage.py           SQLite persistence, migrations, dedup
 src/matcher.py           embedding and theme-overlap ranking
 src/reranker.py          LLM scoring with retries and a validated schema
 src/notifier.py          email digests
+src/website.py           static web page for GitHub Pages
 src/user_profile.py      profile config
 .github/workflows/       daily scheduled run
 tests/                   test suite

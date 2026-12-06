@@ -12,6 +12,7 @@ from src.storage import (
 from src.matcher import Matcher
 from src.reranker import rerank
 from src.notifier import send_digest
+from src.website import write_site
 from src.user_profile import PROFILE
 
 SHORTLIST_SIZE = 20
@@ -80,6 +81,16 @@ def reranked_report():
 
     return len(rankings)
 
+def build_site():
+    """Render the ranked open opportunities to site/index.html."""
+    matcher = Matcher(PROFILE["description"])
+    scored = [(matcher.score(opp), opp) for opp in get_active_opportunities()]
+    scored.sort(key=lambda row: row[0], reverse=True)
+
+    path = write_site(scored)
+    print(f"Wrote {len(scored)} opportunities to {path}")
+    return len(scored)
+
 def notify():
     """Email a digest of opportunities not sent before, best matches first."""
     fresh = get_unnotified_opportunities()
@@ -118,6 +129,9 @@ if __name__ == "__main__":
     if "--refresh" in sys.argv:
         fetched = refresh_data()
         print(f"Fetched {fetched} hackathons\n")
+
+    if "--site" in sys.argv:
+        build_site()
 
     if "--notify" in sys.argv:
         notify()
