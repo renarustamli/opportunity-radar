@@ -25,7 +25,11 @@ li a:hover { text-decoration: underline; }
 
 def safe_url(url):
     """Only link http(s) URLs, so a scraped javascript: link can't run on the page."""
-    return url if urlparse(url or "").scheme in ("http", "https") else "#"
+    try:
+        scheme = urlparse(url or "").scheme
+    except ValueError:
+        return "#"
+    return url if scheme in ("http", "https") else "#"
 
 
 def render_page(scored_opportunities, generated_on=None):

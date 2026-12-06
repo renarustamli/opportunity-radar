@@ -50,3 +50,8 @@ def test_non_http_links_are_dropped():
     html = render_page([(0.5, opp)])
     assert "javascript:" not in html
     assert "href='#'" in html
+
+
+def test_malformed_links_are_dropped():
+    html = render_page([(0.5, dict(OPP, url="http://[broken"))])
+    assert "href='#'" in html
