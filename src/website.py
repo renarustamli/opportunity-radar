@@ -6,6 +6,7 @@ the daily workflow publishes to GitHub Pages.
 import os
 from datetime import date
 from html import escape
+from urllib.parse import urlparse
 
 OUTPUT_DIR = "site"
 
@@ -22,6 +23,11 @@ li a:hover { text-decoration: underline; }
 """
 
 
+def safe_url(url):
+    """Only link http(s) URLs, so a scraped javascript: link can't run on the page."""
+    return url if urlparse(url or "").scheme in ("http", "https") else "#"
+
+
 def render_page(scored_opportunities, generated_on=None):
     """Build the HTML page. Takes (score, opportunity) tuples, best first."""
     generated_on = generated_on or date.today().isoformat()
@@ -35,7 +41,7 @@ def render_page(scored_opportunities, generated_on=None):
         details = " &middot; ".join(escape(str(value)) for value in fields if value)
         items.append(
             f"<li><span class='score'>{score:.3f}</span>"
-            f"<a href='{escape(opp['url'])}'>{escape(opp['title'])}</a>"
+            f"<a href='{escape(safe_url(opp['url']))}'>{escape(opp['title'])}</a>"
             f"<div class='details'>{details}</div></li>"
         )
 

@@ -43,3 +43,10 @@ def test_render_page_does_not_repeat_location_matching_organization():
     html = render_page([(0.9, dict(OPP, location="University of Exeter"))])
 
     assert html.count("University of Exeter") == 1
+
+
+def test_non_http_links_are_dropped():
+    opp = dict(OPP, url="javascript:alert(1)")
+    html = render_page([(0.5, opp)])
+    assert "javascript:" not in html
+    assert "href='#'" in html
