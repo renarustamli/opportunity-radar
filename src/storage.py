@@ -1,8 +1,12 @@
+import os
 import sqlite3, json
 from datetime import date
 
+DB_PATH = "data/opportunities.db"
+
 def get_connection():
-    con = sqlite3.connect("data/opportunities.db")
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    con = sqlite3.connect(DB_PATH)
     
     return con
 
