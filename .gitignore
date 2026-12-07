@@ -5,3 +5,4 @@ venv/
 .env
 data/*.db
 .DS_Store
+site/

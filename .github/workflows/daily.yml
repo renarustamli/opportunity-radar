@@ -9,6 +9,13 @@ on:
   # a scheduled workflow without waiting for the schedule.
   workflow_dispatch:
 
+# Pages deploys need these; actions: read keeps `gh run download` working.
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -50,7 +57,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           DIGEST_TO: ${{ secrets.DIGEST_TO }}
-        run: python3 main.py --refresh
+        run: python3 main.py --refresh --site
 
       - name: Save the database for the next run
         uses: actions/upload-artifact@v4
@@ -59,3 +66,19 @@ jobs:
           path: data/opportunities.db
           retention-days: 7
           overwrite: true
+
+      - name: Upload the website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  # Requires Settings > Pages > Source set to "GitHub Actions".
+  deploy:
+    needs: scan
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
